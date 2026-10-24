@@ -1,0 +1,29 @@
+# Gateway API: the entry point (listeners). Requires a controller:
+#   ./clusters/addons/install.sh gateway   -> GatewayClass "nginx"
+# For HTTPS, uncomment the second listener and create the secret:
+#   kubectl create secret tls app-tls --cert=tls.crt --key=tls.key
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: web-gateway
+spec:
+  gatewayClassName: nginx
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+    # - name: https
+    #   protocol: HTTPS
+    #   port: 443
+    #   hostname: app.example.com
+    #   tls:
+    #     mode: Terminate
+    #     certificateRefs:
+    #       - kind: Secret
+    #         name: app-tls
+    #   allowedRoutes:
+    #     namespaces:
+    #       from: Same

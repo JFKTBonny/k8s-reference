@@ -1,0 +1,19 @@
+# Secrets and credentials - never commit
+*.local.yaml
+*.key
+*.crt
+*.pem
+.env
+kubeconfig
+*.kubeconfig
+
+# Tooling
+.terraform/
+*.tfstate
+*.tfstate.*
+charts/*.tgz
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

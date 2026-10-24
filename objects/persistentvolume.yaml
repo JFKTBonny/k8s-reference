@@ -1,0 +1,17 @@
+# Manually provisioned volume (hostPath: single-node test clusters only).
+# On cloud clusters, PVs are normally created automatically from a StorageClass.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: task-pv-volume
+  labels:
+    type: local
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 10Gi
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /mnt/data

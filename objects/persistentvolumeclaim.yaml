@@ -1,0 +1,13 @@
+# Binds to task-pv-volume (persistentvolume.yaml) via storageClassName: manual.
+# Remove storageClassName to use the cluster's default StorageClass instead.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: task-pv-claim
+spec:
+  storageClassName: manual
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 3Gi

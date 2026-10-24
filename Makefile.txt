@@ -1,0 +1,75 @@
+THE ROLE OF THE MAKEFILE
+========================
+
+The Makefile is a shortcut menu for the repo. It gives short, easy-to-remember
+names to the longer commands you run often, so you type:
+
+    make deploy-dev
+
+instead of:
+
+    kubectl apply -k apps/web/overlays/dev
+
+It doesn't add any new behaviour: each target just runs the commands written
+under it.
+
+
+AVAILABLE TARGETS
+-----------------
+
+  make help          Lists the available targets
+  make kind-up       ./clusters/local/kind/cluster.sh up
+  make kind-down     ./clusters/local/kind/cluster.sh down
+  make addons        LOCAL=true ./clusters/addons/install.sh all
+  make deploy-dev    kubectl apply -k apps/web/overlays/dev
+  make deploy-prod   kubectl apply -k apps/web/overlays/prod
+  make delete-dev    kubectl delete -k apps/web/overlays/dev
+  make delete-prod   kubectl delete -k apps/web/overlays/prod
+  make validate      Checks every YAML in manifests/, objects/ and both
+                     overlays with kubeconform
+
+
+A FULL LOCAL SESSION
+--------------------
+
+make kind-up
+make addons
+make deploy-dev
+make validate
+make kind-down
+
+
+WHY HAVE ONE
+------------
+
+- Discoverability: someone new to the repo runs "make help" and sees what
+  they can do, without reading every script.
+
+- Consistency: everyone runs the exact same command with the same flags,
+  so there are no typos or forgotten options.
+
+- One place to change things: if a path moves, you update the Makefile once
+  instead of every doc and habit.
+
+- Same check locally and in CI: "make validate" runs the same checks as the
+  GitHub workflow, so you can catch errors before you push.
+
+
+THINGS TO KNOW
+--------------
+
+- It's optional. Every target is a plain command you can run yourself, and
+  the scripts work without make.
+
+- make has to be installed. It ships with macOS (after
+  "xcode-select --install") and most Linux systems. On Windows, use WSL.
+
+- The command lines under each target must be indented with a TAB, not
+  spaces, or make fails with "missing separator". Some editors turn tabs
+  into spaces silently.
+
+- "make validate" needs kubeconform installed locally
+  (brew install kubeconform, or download it from its GitHub releases).
+
+- Right now it covers only the local kind cluster. The EKS, GKE and AKS
+  scripts aren't in it yet.

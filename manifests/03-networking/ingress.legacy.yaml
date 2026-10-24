@@ -1,0 +1,32 @@
+# LEGACY REFERENCE ONLY.
+# The Ingress API still works, but it is frozen and the community ingress-nginx
+# controller was retired in March 2026. Prefer gateway.yaml + httproute.yaml.
+# Shown here because you will meet Ingress in existing clusters.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web-ingress
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - app.example.com
+      secretName: app-tls
+  rules:
+    - host: app.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 8080

@@ -1,0 +1,12 @@
+# Gets a public IP on EKS/GKE/AKS. Locally: run `minikube tunnel` or install cloud-provider-kind.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-lb
+spec:
+  type: LoadBalancer
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80

@@ -1,0 +1,32 @@
+# eksctl cluster definition.
+# Docs: https://eksctl.io/usage/schema/
+# Name and region are replaced by cluster.sh from CLUSTER_NAME / REGION.
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: k8s-reference
+  region: eu-south-1          # Milan
+  # version: "1.34"           # omit to get the current EKS default
+
+iam:
+  withOIDC: true              # lets pods assume IAM roles (IRSA)
+
+addons:
+  - name: vpc-cni
+  - name: coredns
+  - name: kube-proxy
+  - name: aws-ebs-csi-driver  # required for PersistentVolumeClaims on EBS
+    wellKnownPolicies:
+      ebsCSIController: true
+
+managedNodeGroups:
+  - name: ng-default
+    instanceType: m6i.large   # 2 vCPU, 8 GiB
+    minSize: 2
+    desiredCapacity: 2
+    maxSize: 4
+    volumeSize: 50
+    privateNetworking: true
+    labels:
+      role: general

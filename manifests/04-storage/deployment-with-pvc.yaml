@@ -1,0 +1,29 @@
+# Uses data-pvc from pvc.yaml. replicas must stay 1 with ReadWriteOnce volumes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: files
+  labels:
+    app: files
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: files
+  template:
+    metadata:
+      labels:
+        app: files
+    spec:
+      containers:
+        - name: files
+          image: nginx:1.27
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data-pvc

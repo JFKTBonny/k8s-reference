@@ -1,0 +1,19 @@
+# Ingress API is frozen and the community ingress-nginx controller was retired in March 2026.
+# Prefer gateway.yaml + httproute.yaml for new work. Requires an Ingress controller.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nginx-ingress
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: app.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: nginx-service
+            port:
+              number: 80

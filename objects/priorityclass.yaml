@@ -1,0 +1,9 @@
+# Use in a pod with: spec.priorityClassName: high-priority
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: high-priority
+value: 1000000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "For critical workloads that may preempt lower-priority pods."

@@ -1,0 +1,14 @@
+# Defaults applied to containers that do not set their own requests/limits.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: demo-defaults
+  namespace: demo
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 100m
+        memory: 128Mi
+      default:
+        memory: 256Mi
