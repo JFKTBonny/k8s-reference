@@ -27,4 +27,4 @@ jobs:
           kubectl kustomize apps/web/overlays/prod | kubeconform -strict -summary -ignore-missing-schemas -
 
       - name: Lint shell scripts
-        run: shellcheck clusters/**/*.sh clusters/*/*/*.sh
+        run: shellcheck clusters/*/*.sh clusters/*/*/*.sh tools/*.sh

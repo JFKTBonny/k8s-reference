@@ -1,0 +1,54 @@
+# A Deployment that passes the "restricted" Pod Security Standard.
+# nginx-unprivileged listens on 8080 and runs as UID 101, so it works without root.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-hardened
+  namespace: secure
+  labels:
+    app: web-hardened
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web-hardened
+  template:
+    metadata:
+      labels:
+        app: web-hardened
+    spec:
+      automountServiceAccountToken: false   # the app never calls the API server
+      securityContext:                       # pod level: applies to every container
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: nginxinc/nginx-unprivileged:1.27
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:                   # container level
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          volumeMounts:                      # writable paths nginx needs with a read-only root
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

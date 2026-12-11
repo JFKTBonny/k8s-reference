@@ -1,0 +1,19 @@
+# Pods with a higher priority are scheduled first and may PREEMPT (evict) lower-priority pods
+# when the cluster is full. Keep the number of classes small.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: business-critical
+value: 100000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "Customer-facing services. Can preempt batch work."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: batch-low
+value: 1000
+globalDefault: false
+preemptionPolicy: Never          # waits for space instead of evicting others
+description: "Batch and best-effort jobs."

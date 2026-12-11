@@ -1,0 +1,68 @@
+# After default-deny, three things almost always need opening:
+# 1. DNS egress, or every name lookup fails.
+# 2. Inbound traffic to the app itself.
+# 3. Outbound traffic from the clients (egress is denied too).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: secure
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-to-web
+  namespace: secure
+spec:
+  podSelector:
+    matchLabels:
+      app: web-hardened
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector: {}       # any namespace...
+          podSelector:                # ...but only pods with this label (same list item = AND)
+            matchLabels:
+              access: web
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+# Default-deny blocks egress too, so the CLIENT side needs its own allow rule.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-egress-to-web
+  namespace: secure
+spec:
+  podSelector:
+    matchLabels:
+      access: web
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: web-hardened
+      ports:
+        - protocol: TCP
+          port: 8080

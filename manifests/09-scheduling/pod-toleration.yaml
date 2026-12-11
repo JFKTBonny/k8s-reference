@@ -1,0 +1,28 @@
+# Runs only on nodes tainted dedicated=batch:NoSchedule AND labelled dedicated=batch.
+# A toleration only ALLOWS a pod onto a tainted node; the nodeSelector is what sends it there.
+#   kubectl taint nodes <node> dedicated=batch:NoSchedule
+#   kubectl label nodes <node> dedicated=batch
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch-worker
+  labels:
+    app: batch-worker
+spec:
+  nodeSelector:
+    dedicated: batch
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: batch
+      effect: NoSchedule
+  containers:
+    - name: worker
+      image: busybox:1.36
+      command: ["sh", "-c", "echo running on $(hostname); sleep 3600"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          memory: 32Mi

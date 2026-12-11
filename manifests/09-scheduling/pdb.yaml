@@ -1,0 +1,11 @@
+# During a drain or upgrade, keep at most 1 web-spread pod down at a time.
+# maxUnavailable scales with replica count; minAvailable: N can block drains when replicas == N.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web-spread
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: web-spread

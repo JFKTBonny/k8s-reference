@@ -25,7 +25,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: nginx
+          image: nginx:1.27            # overlays can change the tag with `images:`
           ports:
             - name: http
               containerPort: 80

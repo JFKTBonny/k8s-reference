@@ -1,0 +1,32 @@
+# A restricted-compliant client that calls the web service every 5 seconds and prints OK or BLOCKED.
+# It starts WITHOUT the access: web label, so NetworkPolicy blocks it. Add the label to open the path:
+#   kubectl -n secure label pod client access=web
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  namespace: secure
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: client
+      image: busybox:1.36
+      command:
+        - sh
+        - -c
+        - while true; do if wget -qO- -T3 http://web-hardened >/dev/null 2>&1; then echo OK; else echo BLOCKED; fi; sleep 5; done
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          memory: 32Mi

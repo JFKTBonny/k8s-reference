@@ -29,16 +29,24 @@ k8s-reference/
 │   ├── 04-storage/
 │   ├── 05-scaling/
 │   ├── 06-jobs/
-│   └── 07-rbac/
+│   ├── 07-rbac/
+│   ├── 08-security/
+│   └── 09-scheduling/
 ├── apps/
 │   └── web/                      # REAL APP LAYOUT with Kustomize
 │       ├── base/
 │       └── overlays/
 │           ├── dev/
 │           └── prod/
-└── docs/
-    ├── kubectl-cheatsheet.md
-    └── troubleshooting.md
+├── docs/                         # REFERENCE AND PRACTICE
+│   ├── kubectl-cheatsheet.md
+│   ├── troubleshooting.md
+│   ├── production-checklist.md
+│   ├── tips-and-gotchas.md
+│   ├── tools.md
+│   └── exercises.md
+└── tools/
+    └── k8s-aliases.sh            # source it: kubectl aliases and helper functions
 ```
 
 **Why this split**
@@ -83,6 +91,18 @@ kubectl apply -f manifests/02-workloads/deployment.yaml
 kubectl apply -f manifests/03-networking/service-clusterip.yaml
 kubectl get pods,svc
 ```
+
+## Docs: where to look
+
+| I want to... | Read |
+| --- | --- |
+| Find the right kubectl command | [`docs/kubectl-cheatsheet.md`](docs/kubectl-cheatsheet.md) |
+| Fix a pod that's Pending, crashing or not getting traffic | [`docs/troubleshooting.md`](docs/troubleshooting.md) |
+| Check a workload is ready for production | [`docs/production-checklist.md`](docs/production-checklist.md) |
+| Avoid the classic traps | [`docs/tips-and-gotchas.md`](docs/tips-and-gotchas.md) |
+| Pick tools: k9s, stern, Helm, Argo CD, kube-linter... | [`docs/tools.md`](docs/tools.md) |
+| Practise (CKAD/CKA-style drills with solutions) | [`docs/exercises.md`](docs/exercises.md) |
+| Type less | `source tools/k8s-aliases.sh`, then `khelp` |
 
 ## Conventions
 

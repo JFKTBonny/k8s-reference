@@ -1,0 +1,42 @@
+# Spread replicas evenly across zones and nodes. Preferred over anti-affinity for HA:
+# it balances N replicas instead of only saying "not on the same node".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-spread
+  labels:
+    app: web-spread
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: web-spread
+  template:
+    metadata:
+      labels:
+        app: web-spread
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1                                  # max difference in pod count between zones
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway           # soft: kind/minikube nodes have no zone label
+          labelSelector:
+            matchLabels:
+              app: web-spread
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule            # hard: stays Pending rather than unbalance nodes
+          nodeTaintsPolicy: Honor                     # ignore nodes this pod can't use (e.g. tainted control plane);
+                                                      # the default (Ignore) counts them as empty domains and blocks scheduling
+          labelSelector:
+            matchLabels:
+              app: web-spread
+      containers:
+        - name: web
+          image: nginx:1.27
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi

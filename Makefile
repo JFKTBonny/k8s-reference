@@ -1,4 +1,4 @@
-.PHONY: help kind-up kind-down addons deploy-dev deploy-prod delete-dev delete-prod validate
+.PHONY: help kind-up kind-down addons deploy-dev deploy-prod delete-dev delete-prod validate lint check
 
 help:
 	@echo "kind-up      Create local kind cluster"
@@ -9,6 +9,8 @@ help:
 	@echo "delete-dev   Remove dev deployment"
 	@echo "delete-prod  Remove prod deployment"
 	@echo "validate     Validate all manifests with kubeconform"
+	@echo "lint         shellcheck every script"
+	@echo "check        validate + lint (same as CI)"
 
 kind-up:
 	./clusters/local/kind/cluster.sh up
@@ -35,3 +37,8 @@ validate:
 	kubeconform -strict -summary -ignore-missing-schemas manifests/ objects/
 	kubectl kustomize apps/web/overlays/dev | kubeconform -strict -summary -ignore-missing-schemas -
 	kubectl kustomize apps/web/overlays/prod | kubeconform -strict -summary -ignore-missing-schemas -
+
+lint:
+	shellcheck clusters/*/*.sh clusters/*/*/*.sh tools/*.sh
+
+check: validate lint

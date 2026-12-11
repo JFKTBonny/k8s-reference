@@ -12,6 +12,8 @@ Each folder covers one area of Kubernetes. Each has a README to read first, then
 | [05-scaling](05-scaling/) | Scaling automatically | HorizontalPodAutoscaler |
 | [06-jobs](06-jobs/) | Run-to-completion work | Job, CronJob |
 | [07-rbac](07-rbac/) | Permissions | ServiceAccount, Role, RoleBinding |
+| [08-security](08-security/) | Hardening | Pod Security Admission, securityContext, NetworkPolicy |
+| [09-scheduling](09-scheduling/) | Placing pods | Affinity, taints/tolerations, topology spread, PodDisruptionBudget, PriorityClass |
 
 ## How any object gets provisioned
 
@@ -59,4 +61,4 @@ kubectl apply -f manifests/00-namespace/
 kubectl config set-context --current --namespace=demo
 ```
 
-Then work through `01` to `07`, reading each README before applying its files.
+Then work through `01` to `09`, reading each README before applying its files.

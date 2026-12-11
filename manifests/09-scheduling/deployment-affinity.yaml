@@ -1,0 +1,50 @@
+# Node affinity: run only on linux nodes, prefer nodes labelled disktype=ssd.
+# Pod anti-affinity: prefer to put each replica on a different node.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-affinity
+  labels:
+    app: web-affinity
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web-affinity
+  template:
+    metadata:
+      labels:
+        app: web-affinity
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:     # hard rule
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/os
+                    operator: In
+                    values: ["linux"]
+          preferredDuringSchedulingIgnoredDuringExecution:    # soft rule, weighted 1-100
+            - weight: 50
+              preference:
+                matchExpressions:
+                  - key: disktype
+                    operator: In
+                    values: ["ssd"]
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname           # "different node"
+                labelSelector:
+                  matchLabels:
+                    app: web-affinity
+      containers:
+        - name: web
+          image: nginx:1.27
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi

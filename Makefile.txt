@@ -27,6 +27,8 @@ AVAILABLE TARGETS
   make delete-prod   kubectl delete -k apps/web/overlays/prod
   make validate      Checks every YAML in manifests/, objects/ and both
                      overlays with kubeconform
+  make lint          Runs shellcheck on every script
+  make check         validate + lint, the same checks CI runs
 
 
 A FULL LOCAL SESSION
